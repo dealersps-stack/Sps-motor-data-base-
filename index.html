@@ -1106,9 +1106,22 @@ async function bootUser(u){
     const mine=(data||[]).find(p=>p.id===me.id);if(mine){me.nama=mine.nama||me.nama;me.peran=mine.peran||'sales'}
   }catch(e){}
   saveLast();applyMe();
-  await pullLeads();offerLegacy();showView('dashboard');
+  await pullLeads();offerLegacy();showView('dashboard');bukaDariCariLead();
 }
-function bootOffline(u){me=u;hideAuth();loadCache();applyMe();render();updateSyncUI();offerLegacy()}
+/* ---------- terima lead dari aplikasi Cari Lead (?nama=...&wa=...) ---------- */
+function bukaDariCariLead(){
+  try{
+    var q=new URLSearchParams(location.search),wa=q.get('wa');
+    if(!wa)return;
+    var nama=(q.get('nama')||'').slice(0,80);
+    history.replaceState(null,'',location.pathname);
+    $('editId').value='';showView('tambah');
+    $('nama').value=nama;$('wa').value=impPhone(wa);
+    $('catatan').value='Dari pencarian Google Maps (Cari Lead)';
+    toast('Lengkapi data, lalu ketuk Simpan');
+  }catch(e){}
+}
+function bootOffline(u){me=u;hideAuth();loadCache();applyMe();render();updateSyncUI();offerLegacy();bukaDariCariLead()}
 function signedOut(){me=null;leads=[];pendingDel=[];profMap={};render();$('authEmail').value='';showAuth()}
 $('logoutBtn').onclick=async()=>{const n=pendingCount();if(n&&!confirm(n+' perubahan belum terkirim ke server. Keluar sekarang? Perubahan tetap tersimpan di HP dan akan dikirim saat kamu masuk lagi dengan akun yang sama.'))return;await sb.auth.signOut();signedOut()};
 sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>{
